@@ -1,0 +1,924 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Seat Craft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;1,400&amp;display=swap">
+<style>:root {
+  --cream: #fbf7f2; --ivory: #fffdf9; --white: #ffffff; --border: #eadfd3; --field: #d6c7b8;
+  --espresso: #2c1e16; --brown: #6b5344; --head: #4a3728; --tint: #f6efe6; --sand: #ede4d7; --sand-text: #3e2c22;
+  --terracotta: #c2410c; --amber: #d97706; --peach: #fdece4; --olive: #65a30d; --crimson: #b91c1c; --ok: #4d7c0f; --ok-bg: #eaf5d3; --bad-bg: #fde4e1;
+  --body: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+  --display: "Playfair Display", "Lora", Georgia, serif;
+  --radius: 16px; --shadow: 0 4px 20px rgba(44, 30, 22, 0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--body); background: var(--cream); color: var(--espresso); line-height: 1.6;
+       display: flex; flex-direction: column; min-height: 100vh; }
+h1, h2 { font-family: var(--display); line-height: 1.25; }
+h1 { font-size: 2.1rem; margin-bottom: 10px; }
+h2 { font-size: 1.25rem; margin-bottom: 12px; }
+:focus-visible { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+
+/* Navigation: compact bar on small screens */
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+          gap: 8px; padding: 8px 10px; background: var(--ivory); border-bottom: 1px solid var(--border); }
+.brand { display: flex; flex: none; align-items: center; gap: 8px; color: var(--espresso);
+         font: 700 1.3rem var(--display); text-decoration: none; }
+.logo { width: 32px; height: 32px; fill: none; stroke: var(--terracotta); stroke-width: 2.5; stroke-linecap: round; }
+nav { min-width: 0; overflow-x: auto; }
+nav ul { display: flex; gap: 4px; list-style: none; }
+nav a { display: block; white-space: nowrap; padding: 8px 12px; border-radius: 999px; border-left: 3px solid transparent;
+        color: var(--brown); font-size: 0.92rem; font-weight: 500; text-decoration: none; }
+nav a:hover { background: var(--tint); }
+nav a.active { background: var(--peach); color: var(--terracotta); font-weight: 700; border-left-color: var(--terracotta); }
+
+/* Page layout (Flexbox) */
+.content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+main { flex: 1; width: 100%; max-width: 1060px; margin: 0 auto; padding: 32px 20px; }
+main > p { color: var(--brown); }
+ol, aside ul { padding-left: 20px; }
+footer { text-align: center; padding: 16px; color: var(--brown); font-size: 0.85rem; border-top: 1px solid var(--border); }
+.cards, .columns { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin: 20px 0; }
+
+/* White surfaces */
+.card, .lead, .figures div, .process, .floor { background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { max-width: 100%; padding: 24px; }
+section.card { margin-bottom: 20px; overflow-x: auto; }
+.columns > .card { flex: 0 1 310px; margin-bottom: 0; }
+.columns > .grow { flex: 1 1 480px; overflow-x: auto; }
+details { padding: 8px 0; border-bottom: 1px solid var(--border); }
+summary { cursor: pointer; font-weight: 500; }
+
+/* Event Details header banner */
+.columns > .event-card { padding: 0; overflow: hidden; max-width: 760px; }
+.banner { display: flex; align-items: center; gap: 16px; padding: 24px; color: var(--white);
+          background: linear-gradient(120deg, var(--terracotta), var(--amber)); }
+.banner h2 { margin: 0; font-size: 1.5rem; }
+.banner svg { width: 52px; height: 52px; flex: none; fill: none; stroke: var(--white); stroke-width: 2.5; stroke-linecap: round; }
+.event-card form { padding: 12px 24px 24px; }
+
+/* Forms and buttons */
+label { display: block; margin-top: 12px; color: var(--head); font-size: 0.9rem; font-weight: 700; }
+input, select, textarea { width: 100%; padding: 10px 12px; margin-top: 6px; background: var(--ivory); color: var(--espresso);
+                          border: 1px solid var(--field); border-radius: 10px; font: inherit; font-size: 0.95rem; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--terracotta);
+                                            box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.25); }
+input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--terracotta); }
+input.invalid, select.invalid, textarea.invalid { border: 2px solid var(--crimson); }
+.error { display: block; color: var(--crimson); font-size: 0.82rem; min-height: 1.2em; }
+.message { color: var(--head); font-weight: 700; margin: 8px 0; }
+.btn { display: inline-block; margin-top: 10px; padding: 11px 22px; background: var(--terracotta); color: var(--white);
+       border: 1px solid var(--terracotta); border-radius: 10px; font: 700 0.92rem var(--body); text-decoration: none;
+       cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(194, 65, 12, 0.22); }
+.btn.secondary { background: var(--white); color: var(--head); border-color: var(--field); }
+.small { margin: 0; padding: 5px 12px; font-size: 0.8rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.toolbar label { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.toolbar select { width: auto; min-width: 190px; margin-top: 10px; }
+
+/* Data tables */
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 14px; font-size: 0.92rem; }
+th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+th { background: var(--tint); color: var(--head); font-weight: 700; }
+th:first-child { border-radius: 10px 0 0 10px; }
+th:last-child { border-radius: 0 10px 10px 0; }
+tbody tr:hover { background: var(--ivory); }
+
+/* Home page */
+.lead { display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: 40px; }
+.words { flex: 1 1 340px; min-width: 0; }
+.art { flex: 0 1 250px; max-width: 100%; margin: 0 auto; fill: none; stroke: var(--terracotta); stroke-width: 1.5; stroke-linecap: round; }
+.art .thin { stroke-width: 0.6; }
+.greeting { color: var(--terracotta); font-size: 12px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }
+.lead h1 { font-size: 36px; font-weight: 700; margin: 8px 0; }
+.by { color: var(--brown); font-style: italic; }
+.about { max-width: 34rem; margin-top: 12px; }
+.facts { display: flex; flex-wrap: wrap; margin: 24px 0 16px; border-block: 1px solid var(--border); }
+.facts div { flex: 1 1 130px; padding: 14px 12px 14px 0; }
+.facts dt { color: var(--brown); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; }
+.facts dd { font-weight: 700; }
+.countdown { display: inline-block; margin-bottom: 8px; padding: 4px 14px; background: var(--peach); color: var(--terracotta);
+             border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.words .countdown { display: table; }
+.lead .btn { margin-right: 8px; }
+.figures { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+.figures div { flex: 1 1 140px; display: flex; flex-direction: column; padding: 18px 20px; border-top: 4px solid var(--terracotta); }
+.figures strong { font: 700 2.2rem var(--display); }
+.figures span { color: var(--brown); font-size: 0.85rem; }
+progress { display: block; width: 100%; height: 10px; margin-top: 6px; appearance: none; border: 0; border-radius: 999px;
+           overflow: hidden; background: var(--sand); }
+progress::-webkit-progress-bar { background: var(--sand); }
+progress::-webkit-progress-value { background: var(--terracotta); }
+progress::-moz-progress-bar { background: var(--terracotta); }
+.process { margin-top: 28px; padding: 24px; }
+.process ol { list-style: none; padding: 0; margin-bottom: 8px; counter-reset: step; }
+.process li { counter-increment: step; border-bottom: 1px solid var(--border); }
+.process a { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 4px; color: var(--espresso); text-decoration: none; }
+.process a::before { content: counter(step); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+                     border-radius: 50%; background: var(--peach); color: var(--terracotta); font-size: 0.85rem; font-weight: 700; }
+.process strong { flex: 0 0 80px; }
+.process span { color: var(--brown); }
+.process a:hover strong { color: var(--terracotta); }
+
+/* A table and its chairs */
+.floor { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; padding: 22px; }
+.table-box { width: 266px; text-align: center; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); }
+.table-box.over { border: 2px dashed var(--terracotta); }
+.plan { position: relative; margin: 0 auto; }
+.top { position: absolute; inset: 24%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+       text-align: center; background: var(--sand); color: var(--sand-text); border-radius: 50%;
+       font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.plan.rect .top { inset: 32% 3%; border-radius: 10px; }
+.seat { position: absolute; width: 17%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+        border-radius: 50%; border: 1.5px solid var(--olive); background: var(--white); color: var(--espresso);
+        font: 0.68rem var(--body); transform: translate(-50%, -50%); }
+.plan.rect .seat { width: 15%; }
+.seat.filled { background: var(--crimson); border-color: var(--crimson); color: var(--white); font-weight: 700; }
+button.seat.filled { cursor: pointer; }
+.table-box.selected .top, .spot.selected .top { background: var(--terracotta); color: var(--white); }
+
+/* Hall layout map */
+.hall-scroll { overflow-x: auto; }
+.hall { width: 760px; margin: 0 auto; overflow: hidden; text-align: center; background: var(--white);
+        border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.zone { width: 230px; margin: 0 auto; padding: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; }
+.stage { background: var(--espresso); color: var(--white); border-radius: 0 0 14px 14px; }
+.entrance { border: 1px dashed var(--field); border-bottom: 0; border-radius: 14px 14px 0 0; color: var(--brown); }
+.rows { padding: 10px 0 20px; }
+.row-label { margin: 12px 0 4px; color: var(--brown); font-size: 0.8rem; font-weight: 700; }
+.hall-row { display: flex; justify-content: center; gap: 8px; }
+.spot { font-family: var(--body); flex: none; width: 140px; height: 140px; padding: 2px; background: transparent; border: 1px solid transparent;
+        border-radius: 12px; color: var(--espresso); cursor: pointer; }
+.spot.after-aisle { margin-left: 80px; }
+.spot:hover { border-color: var(--field); }
+.spot .plan { pointer-events: none; }
+.spot .seat { font-size: 0.6rem; }
+.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; list-style: none; padding: 0; margin: 12px 0; font-size: 0.85rem; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: 50%; }
+.legend .free { background: var(--white); border: 1.5px solid var(--olive); }
+.legend .booked { background: var(--crimson); }
+.legend .chosen { background: var(--terracotta); border-radius: 4px; }
+
+/* XML Data page */
+.pill { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--crimson); }
+.message.bad { color: var(--crimson); }
+.checks { list-style: none; padding: 0; margin: 12px 0 0; }
+.checks li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.checks b { flex: none; width: 1.2em; text-align: center; }
+.checks .ok b { color: var(--ok); }
+.checks .bad b { color: var(--crimson); }
+.checks .skip b { color: var(--brown); }
+.xml-src { min-height: 20rem; resize: vertical; overflow: auto; white-space: pre; tab-size: 2;
+           font: 0.82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre.xml-src { min-height: 0; max-height: 26rem; margin-top: 10px; padding: 14px 16px; background: var(--ivory);
+              border: 1px solid var(--field); border-radius: 10px; color: var(--espresso); }
+.tree, .tree ul { list-style: none; padding-left: 20px; }
+.tree { padding-left: 0; max-height: 30rem; overflow: auto;
+        font: 0.84rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.tree li { white-space: nowrap; }
+.tree .tag { color: var(--terracotta); font-weight: 700; }
+.tree .attr { color: var(--brown); }
+.tree .val { color: var(--espresso); }
+
+/* Full screen: sections on the left, the open section on the right */
+@media (min-width: 901px) {
+  body { flex-direction: row; }
+  .topbar { flex: 0 0 230px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 28px;
+            height: 100vh; padding: 24px 14px; border-bottom: 0; border-right: 1px solid var(--border); }
+  nav ul { flex-direction: column; gap: 6px; }
+  nav a { padding: 11px 16px; }
+}
+@media (max-width: 900px) {
+  .brand span { display: none; }
+  .columns > .card, .columns > .grow { flex: 1 1 100%; }
+  .lead { padding: 24px; }
+}
+@media print { .topbar, footer, .no-print { display: none; } }
+</style>
+<header class="topbar">
+    <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="10"/><path d="M17 7q7-5 14 0M41 17q5 7 0 14M31 41q-7 5-14 0M7 31q-5-7 0-14"/></svg><span>Seat Craft</span></a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+        <li><a href="event.html">Event Details</a></li>
+        <li><a href="tables.html">Tables</a></li>
+        <li><a href="guests.html">Guests</a></li>
+        <li><a href="arrange.html">Seating Plan</a></li>
+        <li><a href="layout.html">Hall Layout</a></li>
+        <li><a href="summary.html">Summary</a></li>
+        <li><a href="xml.html">XML Data</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+<div class="content"><main id="view"></main><footer>
+    <p>Web Technology Lab (34261107) &middot; Roll No. BTTC26O1092</p>
+  </footer></div>
+<script>
+window.confirm = () => true;  // the preview viewer does not show dialogs
+// Shared data functions used by every page
+const KEY = "seatingData";
+const DEFAULT_EVENT = {
+  greeting: "Good morning!",
+  designer: "Nandini Nenwani",
+  name: "Wedding Reception",
+  date: "2026-12-20",
+  time: "19:00",
+  venue: "Rose Garden Hall",
+  about: "An evening of good food, music and conversation. Find your table and join us."
+};
+
+function loadData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && saved.tables && saved.guests) {
+      saved.event = { ...DEFAULT_EVENT, ...saved.event };
+      return saved;
+    }
+  } catch (e) { /* storage unavailable or damaged: start empty */ }
+  return { tables: [], guests: [], event: { ...DEFAULT_EVENT } };
+}
+
+function saveData(data) {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert("Your browser blocked saving. Changes will be lost."); }
+}
+
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function seatedAt(data, tableId) { return data.guests.filter(g => g.tableId === tableId); }
+
+function tableName(data, tableId) {
+  const table = data.tables.find(t => t.id === tableId);
+  return table ? table.name : "Not seated";
+}
+
+// DOM helper: textContent keeps user input from being treated as HTML
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function addRow(tbody, values) {
+  const tr = el("tr");
+  values.forEach(value => {
+    const td = el("td");
+    td.append(value);
+    tr.append(td);
+  });
+  tbody.append(tr);
+}
+
+function emptyRow(tbody, columns, text) {
+  const tr = el("tr");
+  const td = el("td", text);
+  td.colSpan = columns;
+  tr.append(td);
+  tbody.append(tr);
+}
+
+// Form validation helper: shows or clears an error message
+function check(inputId, isValid, message) {
+  document.getElementById(inputId).classList.toggle("invalid", !isValid);
+  document.getElementById(inputId + "Error").textContent = isValid ? "" : message;
+  return isValid;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function formatDate(date) {
+  return new Date(date + "T00:00").toLocaleDateString("en-IN",
+    { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+}
+
+// Draws a table with its chairs. onSeat is called when a filled chair is clicked.
+function drawTable(table, guests, size, onSeat) {
+  const plan = el("div", undefined, "plan " + table.shape);
+  plan.style.width = plan.style.height = size + "px";
+  plan.append(el("div", table.name, "top"));
+  const perSide = Math.ceil(table.seats / 2);
+
+  for (let i = 0; i < table.seats; i++) {
+    let x, y;                       // position as a percentage of the plan
+    if (table.shape === "round") {
+      const angle = (2 * Math.PI * i) / table.seats - Math.PI / 2;
+      x = 50 + 40 * Math.cos(angle);
+      y = 50 + 40 * Math.sin(angle);
+    } else {                        // chairs along the two long sides
+      const column = i % perSide;
+      x = 100 * (column + 0.5) / perSide;
+      y = i < perSide ? 18 : 82;
+    }
+    const guest = guests[i];
+    const initials = guest ? guest.name.split(" ").map(w => w[0]).join("").slice(0, 2) : "";
+    const seat = el(onSeat ? "button" : "span", initials || String(i + 1),
+                    "seat" + (guest ? " filled " + guest.group : ""));
+    seat.style.left = x + "%";
+    seat.style.top = y + "%";
+    if (guest) seat.title = guest.name;
+    if (guest && onSeat) seat.addEventListener("click", () => onSeat(guest));
+    plan.append(seat);
+  }
+  return plan;
+}
+
+// XML helpers: the project file, a parser check and an exporter for the live data
+const XML_FALLBACK = `<?xml version="1.0" encoding="UTF-8"?>
+<\!-- Seat Craft: event, tables and guests for one seating plan. -->
+<seatcraft version="1.0">
+  <event>
+    <greeting>Good morning!</greeting>
+    <designer>Nandini Nenwani</designer>
+    <name>Wedding Reception</name>
+    <date>2026-12-20</date>
+    <time>19:00</time>
+    <venue>Rose Garden Hall</venue>
+    <about>An evening of good food, music and conversation. Find your table and join us.</about>
+  </event>
+  <tables>
+    <table id="t1" seats="6" shape="round"><name>Family</name></table>
+    <table id="t2" seats="8" shape="round"><name>Friends</name></table>
+    <table id="t3" seats="4" shape="rect"><name>Office</name></table>
+  </tables>
+  <hall seatsPerRow="24" centreAisle="false"/>
+  <guests>
+    <guest id="g1" table="t1"><name>Aarav Sharma</name><group>Family</group><meal>Veg</meal></guest>
+    <guest id="g2" table="t1"><name>Diya Verma</name><group>Family</group><meal>Jain</meal></guest>
+    <guest id="g3" table="t2"><name>Kabir Khan</name><group>Friends</group><meal>Non-Veg</meal></guest>
+    <guest id="g4" table="t2"><name>Meera Nair</name><group>Friends</group><meal>Veg</meal></guest>
+    <guest id="g5" table="t2"><name>Rohan Gupta</name><group>Friends</group><meal>Non-Veg</meal></guest>
+    <guest id="g6" table="t3"><name>Sara Ali</name><group>Colleagues</group><meal>Non-Veg</meal></guest>
+    <guest id="g7" table="t3"><name>Vikram Rao</name><group>Colleagues</group><meal>Veg</meal></guest>
+    <guest id="g8"><name>Ananya Iyer</name><group>VIP</group><meal>Vegan</meal></guest>
+    <guest id="g9"><name>Ishaan Das</name><group>Family</group><meal>Non-Veg</meal></guest>
+    <guest id="g10"><name>Neha Joshi</name><group>Friends</group><meal>Gluten-Free</meal></guest>
+  </guests>
+</seatcraft>
+`;
+let projectCache = null;
+async function projectXml() {
+  if (projectCache) return projectCache;
+  try {
+    const response = await fetch("seatcraft.xml");
+    if (!response.ok) throw new Error("not found");
+    projectCache = await response.text();
+  } catch (e) { projectCache = XML_FALLBACK; }
+  return projectCache;
+}
+
+function xmlEscape(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Writes the saved seating data in the same structure as seatcraft.xml
+function buildXml(data, dtd) {
+  const ev = data.event;
+  const tag = (depth, name, value) => "  ".repeat(depth) + "<" + name + ">" + xmlEscape(value) + "</" + name + ">";
+  const tableRef = {};
+  data.tables.forEach((t, i) => tableRef[t.id] = "t" + (i + 1));
+
+  const out = ['<?xml version="1.0" encoding="UTF-8"?>'];
+  if (dtd) out.push(dtd);
+  out.push('<seatcraft version="1.0">', "  <event>");
+  ["greeting", "designer", "name", "date", "time", "venue", "about"].forEach(k => out.push(tag(2, k, ev[k])));
+  out.push("  </event>", "  <tables>");
+  data.tables.forEach(t => out.push('    <table id="' + tableRef[t.id] + '" seats="' + Number(t.seats) +
+    '" shape="' + (t.shape === "rect" ? "rect" : "round") + '"><name>' + xmlEscape(t.name) + "</name></table>"));
+  out.push("  </tables>",
+    '  <hall seatsPerRow="' + Number(data.perRow || 24) + '" centreAisle="' + Boolean(data.aisle) + '"/>',
+    "  <guests>");
+  data.guests.forEach((g, i) => {
+    const ref = tableRef[g.tableId] ? ' table="' + tableRef[g.tableId] + '"' : "";
+    out.push('    <guest id="g' + (i + 1) + '"' + ref + "><name>" + xmlEscape(g.name) + "</name><group>" +
+      xmlEscape(g.group) + "</group><meal>" + xmlEscape(g.meal) + "</meal>" +
+      (g.email ? "<email>" + xmlEscape(g.email) + "</email>" : "") + "</guest>");
+  });
+  out.push("  </guests>", "</seatcraft>");
+  return out.join("\n") + "\n";
+}
+
+// Runs the browser's XML parser. A document that is not well-formed makes it return a parsererror element.
+function parseXml(text) {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  const failure = doc.getElementsByTagName("parsererror")[0];
+  if (failure) {
+    let message = failure.textContent.replace(/\s+/g, " ").trim();
+    const found = message.match(/error on line \d+ at column \d+: .*?(?= ?Below|$)/i);
+    return { error: (found ? found[0] : message).slice(0, 220) };
+  }
+  const all = [...doc.getElementsByTagName("*")];
+  return { doc, elements: all.length, attributes: all.reduce((sum, n) => sum + n.attributes.length, 0) };
+}
+
+const HTML = {"home": "\n\n    <section class=\"lead\">\n      <div class=\"words\">\n      <p class=\"greeting\" id=\"hGreeting\">Good morning!<\/p>\n      <h1 id=\"hName\">Wedding Reception<\/h1>\n      <p class=\"by\">Designed by <strong id=\"hDesigner\">Nandini Nenwani<\/strong><\/p>\n      <p class=\"about\" id=\"hAbout\"><\/p>\n      <dl class=\"facts\">\n        <div><dt>Date<\/dt><dd id=\"hDate\"><\/dd><\/div>\n        <div><dt>Time<\/dt><dd id=\"hTime\"><\/dd><\/div>\n        <div><dt>Venue<\/dt><dd id=\"hVenue\"><\/dd><\/div>\n      <\/dl>\n      <p class=\"countdown\" id=\"countdown\"><\/p>\n      <a class=\"btn\" href=\"arrange.html\">Plan the seating<\/a>\n      <a class=\"btn secondary\" href=\"event.html\">Edit details<\/a>\n      <\/div>\n      <svg class=\"art\" viewBox=\"0 0 240 240\" aria-hidden=\"true\"><circle cx=\"120\" cy=\"28\" r=\"17\"/><circle cx=\"185\" cy=\"55\" r=\"17\"/><circle cx=\"212\" cy=\"120\" r=\"17\"/><circle cx=\"185\" cy=\"185\" r=\"17\"/><circle cx=\"120\" cy=\"212\" r=\"17\"/><circle cx=\"55\" cy=\"185\" r=\"17\"/><circle cx=\"28\" cy=\"120\" r=\"17\"/><circle cx=\"55\" cy=\"55\" r=\"17\"/><circle cx=\"120\" cy=\"120\" r=\"62\"/><circle class=\"thin\" cx=\"120\" cy=\"120\" r=\"52\"/><path d=\"M120 134v-30m0 14q-17-2-18-18 17 1 18 18m0-9q15-1 16-17-15 2-16 17\"/><\/svg>\n    <\/section>\n\n    <section class=\"figures\" aria-label=\"Live statistics\">\n      <div><strong id=\"statTables\">0<\/strong><span>Tables<\/span><\/div>\n      <div><strong id=\"statSeats\">0<\/strong><span>Seats<\/span><\/div>\n      <div><strong id=\"statGuests\">0<\/strong><span>Guests<\/span><\/div>\n      <div><strong id=\"statSeated\">0<\/strong><span>Seated<\/span><\/div>\n    <\/section>\n    <label for=\"progress\">Seating progress: <span id=\"progressText\"><\/span><\/label>\n    <progress id=\"progress\" max=\"100\" value=\"0\"><\/progress>\n\n    <section class=\"process\">\n      <h2>Planning, step by step<\/h2>\n      <ol>\n        <li><a href=\"event.html\"><strong>Event<\/strong><span>Name, date and venue<\/span><\/a><\/li>\n        <li><a href=\"tables.html\"><strong>Tables<\/strong><span>Shapes, seats and quantity<\/span><\/a><\/li>\n        <li><a href=\"guests.html\"><strong>Guests<\/strong><span>Groups and meal preferences<\/span><\/a><\/li>\n        <li><a href=\"arrange.html\"><strong>Seating<\/strong><span>Place guests at tables<\/span><\/a><\/li>\n        <li><a href=\"layout.html\"><strong>Hall<\/strong><span>Arrange the floor plan<\/span><\/a><\/li>\n      <\/ol>\n      <button type=\"button\" class=\"btn secondary\" id=\"sampleBtn\">Load sample guests<\/button>\n      <p class=\"message\" id=\"homeMessage\" role=\"status\"><\/p>\n    <\/section>\n  ", "event": "\n\n    <h1>Event Details<\/h1>\n    <p>These details appear on the home page and the printed seating chart.<\/p>\n    <div class=\"columns\">\n      <section class=\"card grow event-card\">\n        <header class=\"banner\">\n          <svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect x=\"7\" y=\"10\" width=\"34\" height=\"31\" rx=\"5\"/><path d=\"M7 19h34M16 6v8M32 6v8M24 24v12M18 30h12\"/><\/svg>\n          <div><h2>Your celebration<\/h2><p>Add the details your guests will remember.<\/p><\/div>\n        <\/header>\n        <form id=\"eventForm\" novalidate>\n          <label for=\"eGreeting\">Greeting<\/label>\n          <input type=\"text\" id=\"eGreeting\" maxlength=\"40\">\n          <small class=\"error\" id=\"eGreetingError\"><\/small>\n          <label for=\"eDesigner\">Event designer<\/label>\n          <input type=\"text\" id=\"eDesigner\" maxlength=\"40\">\n          <small class=\"error\" id=\"eDesignerError\"><\/small>\n          <label for=\"eName\">Event name<\/label>\n          <input type=\"text\" id=\"eName\" maxlength=\"60\">\n          <small class=\"error\" id=\"eNameError\"><\/small>\n          <label for=\"eDate\">Date<\/label>\n          <input type=\"date\" id=\"eDate\">\n          <small class=\"error\" id=\"eDateError\"><\/small>\n          <label for=\"eTime\">Time<\/label>\n          <input type=\"time\" id=\"eTime\">\n          <small class=\"error\" id=\"eTimeError\"><\/small>\n          <label for=\"eVenue\">Venue<\/label>\n          <input type=\"text\" id=\"eVenue\" maxlength=\"80\">\n          <small class=\"error\" id=\"eVenueError\"><\/small>\n          <label for=\"eAbout\">About the event<\/label>\n          <textarea id=\"eAbout\" rows=\"3\" maxlength=\"220\"><\/textarea>\n          <small class=\"error\" id=\"eAboutError\"><\/small>\n          <button type=\"submit\" class=\"btn\">Save details<\/button>\n          <p class=\"message\" id=\"eventStatus\" role=\"status\"><\/p>\n        <\/form>\n      <\/section>\n    <\/div>\n  ", "tables": "\n\n\n    <h1>Create Tables<\/h1>\n    <div class=\"columns\">\n      <section class=\"card\">\n        <h2>New table<\/h2>\n        <form id=\"tableForm\" novalidate>\n          <label for=\"tName\">Table name<\/label>\n          <input type=\"text\" id=\"tName\" maxlength=\"20\" placeholder=\"e.g. Family Table\" required>\n          <small class=\"error\" id=\"tNameError\"><\/small>\n\n          <label for=\"tSeats\">Number of seats<\/label>\n          <select id=\"tSeats\">\n            <option value=\"2\">2 seats<\/option><option value=\"3\">3 seats<\/option><option value=\"4\">4 seats<\/option><option value=\"5\">5 seats<\/option><option value=\"6\" selected>6 seats<\/option><option value=\"7\">7 seats<\/option><option value=\"8\">8 seats<\/option><option value=\"9\">9 seats<\/option><option value=\"10\">10 seats<\/option><option value=\"11\">11 seats<\/option><option value=\"12\">12 seats<\/option>\n          <\/select>\n\n          <label for=\"tCount\">How many tables of this type?<\/label>\n          <select id=\"tCount\">\n            <option>1<\/option><option>2<\/option><option>3<\/option><option>4<\/option><option>5<\/option><option>6<\/option><option>7<\/option><option>8<\/option><option>9<\/option><option>10<\/option>\n          <\/select>\n          <small class=\"error\" id=\"tCountError\"><\/small>\n\n          <label for=\"tShape\">Shape<\/label>\n          <select id=\"tShape\">\n            <option value=\"round\">Round<\/option>\n            <option value=\"rect\">Rectangular<\/option>\n          <\/select>\n\n          <button type=\"submit\" class=\"btn\">Add tables<\/button>\n        <\/form>\n      <\/section>\n\n      <section class=\"card grow\">\n        <h2>Your tables<\/h2>\n        <table>\n          <thead><tr><th>Name<\/th><th>Shape<\/th><th>Seats<\/th><th>Occupied<\/th><th>Action<\/th><\/tr><\/thead>\n          <tbody id=\"tableRows\"><\/tbody>\n        <\/table>\n      <\/section>\n    <\/div>\n  ", "guests": "\n\n\n    <h1>Guest List<\/h1>\n    <div class=\"columns\">\n      <section class=\"card\">\n        <h2>Add guest<\/h2>\n        <form id=\"guestForm\" novalidate>\n          <label for=\"gName\">Full name<\/label>\n          <input type=\"text\" id=\"gName\" maxlength=\"40\" required>\n          <small class=\"error\" id=\"gNameError\"><\/small>\n\n          <label for=\"gEmail\">Email (optional)<\/label>\n          <input type=\"email\" id=\"gEmail\">\n          <small class=\"error\" id=\"gEmailError\"><\/small>\n\n          <label for=\"gGroup\">Group<\/label>\n          <select id=\"gGroup\">\n            <option value=\"\">Select a group<\/option>\n            <option>Family<\/option><option>Friends<\/option>\n            <option>Colleagues<\/option><option>VIP<\/option>\n          <\/select>\n          <small class=\"error\" id=\"gGroupError\"><\/small>\n\n          <label for=\"gMeal\">Meal preference<\/label>\n          <select id=\"gMeal\">\n            <option value=\"\">Select a meal<\/option>\n            <option>Veg<\/option><option>Non-Veg<\/option><option>Vegan<\/option>\n            <option>Gluten-Free<\/option><option>Jain<\/option>\n          <\/select>\n          <small class=\"error\" id=\"gMealError\"><\/small>\n\n          <button type=\"submit\" class=\"btn\">Add guest<\/button>\n        <\/form>\n      <\/section>\n\n      <section class=\"card grow\">\n        <h2>All guests<\/h2>\n        <label for=\"search\">Search by name or group<\/label>\n        <input type=\"search\" id=\"search\" placeholder=\"Type to filter\">\n        <table>\n          <thead><tr><th>Name<\/th><th>Group<\/th><th>Meal<\/th><th>Table<\/th><th>Action<\/th><\/tr><\/thead>\n          <tbody id=\"guestRows\"><\/tbody>\n        <\/table>\n      <\/section>\n    <\/div>\n  ", "plan": "\n\n\n    <h1>Seating Plan<\/h1>\n    <p>Tick one or more guests, pick a table and press Seat selected. You can also change a guest's table in the list. Click a filled seat to remove that guest.<\/p>\n    <p class=\"message\" id=\"message\" role=\"status\"><\/p>\n\n    <section class=\"card\">\n      <h2>Guest list (<span id=\"unseatedCount\">0<\/span> not seated)<\/h2>\n      <div class=\"toolbar\">\n        <select id=\"bulkTable\" aria-label=\"Table for selected guests\"><\/select>\n        <button type=\"button\" class=\"btn\" id=\"seatBtn\">Seat selected<\/button>\n        <button type=\"button\" class=\"btn secondary\" id=\"clearBtn\">Clear seating<\/button>\n      <\/div>\n      <table>\n        <thead>\n          <tr><th><input type=\"checkbox\" id=\"selectAll\" aria-label=\"Select all guests\"><\/th>\n              <th>Name<\/th><th>Group<\/th><th>Meal<\/th><th>Table<\/th><\/tr>\n        <\/thead>\n        <tbody id=\"guestList\"><\/tbody>\n      <\/table>\n    <\/section>\n\n    <h2>Who sits where<\/h2>\n    <ul class=\"legend\"><li><i class=\"free\"><\/i>Available seat<\/li><li><i class=\"booked\"><\/i>Booked seat<\/li><\/ul>\n    <section class=\"floor\" id=\"floor\" aria-label=\"Floor plan\"><\/section>\n  ", "layout": "\n\n    <h1>Hall Layout<\/h1>\n    <p>Choose how many seats each row should hold. To swap two tables, click one and then the other.<\/p>\n    <div class=\"toolbar\">\n      <label for=\"perRow\">Seats in each row<\/label>\n      <select id=\"perRow\">\n        <option value=\"12\">12 seats<\/option><option value=\"18\">18 seats<\/option>\n        <option value=\"24\" selected>24 seats<\/option><option value=\"30\">30 seats<\/option>\n        <option value=\"36\">36 seats<\/option>\n      <\/select>\n      <label><input type=\"checkbox\" id=\"aisle\"> Leave a centre aisle<\/label>\n    <\/div>\n    <p class=\"message\" id=\"tableInfo\" role=\"status\"><\/p>\n    <ul class=\"legend\"><li><i class=\"free\"><\/i>Available seat<\/li><li><i class=\"booked\"><\/i>Booked seat<\/li><li><i class=\"chosen\"><\/i>Selected table<\/li><\/ul>\n    <div class=\"hall-scroll\"><div class=\"hall\" id=\"hall\"><\/div><\/div>\n  ", "summary": "\n\n\n    <h1>Seating Summary<\/h1>\n    <section class=\"card\">\n      <h2>Final seating chart<\/h2>\n      <p id=\"eventLine\"><\/p>\n      <table>\n        <thead><tr><th>Table<\/th><th>Seat<\/th><th>Guest<\/th><th>Group<\/th><th>Meal<\/th><\/tr><\/thead>\n        <tbody id=\"chartRows\"><\/tbody>\n      <\/table>\n      <p id=\"mealCount\"><\/p>\n      <button type=\"button\" class=\"btn no-print\" id=\"printBtn\">Print chart<\/button>\n      <a class=\"btn secondary no-print\" href=\"xml.html\">View as XML<\/a>\n      <p class=\"message no-print\" id=\"xmlLine\" role=\"status\"><\/p>\n    <\/section>\n  ", "contact": "\n\n\n    <h1>Contact Us<\/h1>\n    <div class=\"columns\">\n      <section class=\"card grow\">\n        <h2>Send a message<\/h2>\n        <form id=\"contactForm\" novalidate>\n          <label for=\"cName\">Your name<\/label>\n          <input type=\"text\" id=\"cName\" required>\n          <small class=\"error\" id=\"cNameError\"><\/small>\n\n          <label for=\"cEmail\">Email<\/label>\n          <input type=\"email\" id=\"cEmail\" required>\n          <small class=\"error\" id=\"cEmailError\"><\/small>\n\n          <label for=\"cPhone\">Mobile number<\/label>\n          <input type=\"tel\" id=\"cPhone\" maxlength=\"10\" required>\n          <small class=\"error\" id=\"cPhoneError\"><\/small>\n\n          <label for=\"cDate\">Event date<\/label>\n          <input type=\"date\" id=\"cDate\" required>\n          <small class=\"error\" id=\"cDateError\"><\/small>\n\n          <label for=\"cMsg\">Message (<span id=\"charCount\">0<\/span>/200)<\/label>\n          <textarea id=\"cMsg\" rows=\"4\" maxlength=\"200\" required><\/textarea>\n          <small class=\"error\" id=\"cMsgError\"><\/small>\n\n          <button type=\"submit\" class=\"btn\">Submit<\/button>\n          <p class=\"message\" id=\"formStatus\" role=\"status\"><\/p>\n        <\/form>\n      <\/section>\n    <\/div>\n  ", "xml": "\n\n\n    <h1>XML Data<\/h1>\n    <p>The project's XML file holds the event, tables and guests. Below are the file and its structure.<\/p>\n    <section class=\"card\">\n      <h2>seatcraft.xml<\/h2>\n      <pre class=\"xml-src\" id=\"xmlSource\" tabindex=\"0\"><\/pre>\n    <\/section>\n    <section class=\"card\">\n      <h2>Structure<\/h2>\n      <ul class=\"tree\" id=\"xmlTree\"><\/ul>\n    <\/section>\n  "};
+const KEYS = {"index.html": "home", "event.html": "event", "tables.html": "tables", "guests.html": "guests", "arrange.html": "plan", "layout.html": "layout", "summary.html": "summary", "xml.html": "xml", "contact.html": "contact"};
+const RUN = { "home": function () {
+function showEvent() {
+  const event = loadData().event;
+  const set = (id, text) => document.getElementById(id).textContent = text;
+  set("hGreeting", event.greeting);
+  set("hDesigner", event.designer);
+  set("hName", event.name);
+  set("hDate", formatDate(event.date));
+  set("hTime", new Date("2000-01-01T" + event.time).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }));
+  set("hVenue", event.venue);
+  set("hAbout", event.about);
+
+  const today = new Date().toLocaleDateString("en-CA");
+  const days = Math.round((new Date(event.date) - new Date(today)) / 86400000);
+  set("countdown", days > 1 ? days + " days to go" : days === 1 ? "Tomorrow is the day"
+                 : days === 0 ? "Today is the day" : "This event has taken place");
+}
+
+function showStats() {
+  const data = loadData();
+  const seated = data.guests.filter(g => g.tableId).length;
+  document.getElementById("statTables").textContent = data.tables.length;
+  document.getElementById("statSeats").textContent = data.tables.reduce((sum, t) => sum + t.seats, 0);
+  document.getElementById("statGuests").textContent = data.guests.length;
+  document.getElementById("statSeated").textContent = seated;
+  const percent = data.guests.length ? Math.round(100 * seated / data.guests.length) : 0;
+  document.getElementById("progress").value = percent;
+  document.getElementById("progressText").textContent = percent + "%";
+}
+document.getElementById("sampleBtn").addEventListener("click", () => {
+  const current = loadData();
+  if ((current.tables.length || current.guests.length) && !confirm("Replace your current data?")) return;
+
+  const tables = [
+    { id: "t1", name: "Family", seats: 6, shape: "round" },
+    { id: "t2", name: "Friends", seats: 8, shape: "round" },
+    { id: "t3", name: "Office", seats: 4, shape: "rect" }
+  ];
+  const list = [
+    ["Aarav Sharma", "Family", "Veg", "t1"], ["Diya Verma", "Family", "Jain", "t1"],
+    ["Kabir Khan", "Friends", "Non-Veg", "t2"], ["Meera Nair", "Friends", "Veg", "t2"],
+    ["Rohan Gupta", "Friends", "Non-Veg", "t2"], ["Sara Ali", "Colleagues", "Non-Veg", "t3"],
+    ["Vikram Rao", "Colleagues", "Veg", "t3"], ["Ananya Iyer", "VIP", "Vegan", ""],
+    ["Ishaan Das", "Family", "Non-Veg", ""], ["Neha Joshi", "Friends", "Gluten-Free", ""]
+  ];
+  const guests = list.map(([name, group, meal, tableId]) =>
+    ({ id: newId(), name, group, meal, tableId, email: "" }));
+
+  saveData({ tables, guests, event: current.event });
+  showStats();
+  document.getElementById("homeMessage").textContent = "Sample tables and guests loaded.";
+});
+
+showStats();
+showEvent();
+
+},
+"event": function () {
+const data = loadData();
+const form = document.getElementById("eventForm");
+const field = key => document.getElementById("e" + key[0].toUpperCase() + key.slice(1));
+
+// Fill the form with the saved details
+Object.keys(DEFAULT_EVENT).forEach(key => field(key).value = data.event[key]);
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const required = ["greeting", "designer", "name", "date", "time", "venue", "about"];
+  const results = required.map(key =>
+    check(field(key).id, field(key).value.trim() !== "", "This field is required."));
+  const status = document.getElementById("eventStatus");
+  if (results.includes(false)) { status.textContent = ""; return; }
+
+  Object.keys(DEFAULT_EVENT).forEach(key => data.event[key] = field(key).value.trim());
+  saveData(data);
+  status.textContent = "Saved. The home page now shows these details.";
+});
+
+},
+"tables": function () {
+const data = loadData();
+const form = document.getElementById("tableForm");
+const rows = document.getElementById("tableRows");
+
+function render() {
+  rows.replaceChildren();
+  if (!data.tables.length) emptyRow(rows, 5, "No tables yet.");
+  data.tables.forEach(table => {
+    const button = el("button", "Delete", "btn secondary small");
+    button.addEventListener("click", () => removeTable(table.id));
+    addRow(rows, [table.name, table.shape === "round" ? "Round" : "Rectangular",
+                  table.seats, seatedAt(data, table.id).length, button]);
+  });
+}
+
+function removeTable(id) {
+  if (!confirm("Delete this table? Its guests become unseated.")) return;
+  data.tables = data.tables.filter(t => t.id !== id);
+  data.guests.forEach(g => { if (g.tableId === id) g.tableId = ""; });
+  saveData(data);
+  render();
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const name = document.getElementById("tName").value.trim();
+  const seats = Number(document.getElementById("tSeats").value);
+  const count = Number(document.getElementById("tCount").value);
+  const shape = document.getElementById("tShape").value;
+  const exists = n => data.tables.some(t => t.name.toLowerCase() === n.toLowerCase());
+  const duplicate = count === 1 && exists(name);
+
+  const nameOk = check("tName", name.length >= 2 && !duplicate,
+                       duplicate ? "This table name already exists." : "Enter at least 2 characters.");
+  const countOk = check("tCount", data.tables.length + count <= 24,
+                        "The hall holds 24 tables. You can add " + (24 - data.tables.length) + " more.");
+  if (!nameOk || !countOk) return;
+
+  let number = 1;
+  for (let i = 0; i < count; i++) {
+    let tableTitle = name;
+    if (count > 1) {                       // Friends 1, Friends 2, ...
+      while (exists(name + " " + number)) number++;
+      tableTitle = name + " " + number;
+    }
+    data.tables.push({ id: newId(), name: tableTitle, seats, shape });
+  }
+
+  saveData(data);
+  form.reset();
+  render();
+});
+
+render();
+
+},
+"guests": function () {
+const data = loadData();
+const form = document.getElementById("guestForm");
+const rows = document.getElementById("guestRows");
+const search = document.getElementById("search");
+
+function render() {
+  const term = search.value.trim().toLowerCase();
+  const list = data.guests.filter(g => (g.name + " " + g.group).toLowerCase().includes(term));
+  rows.replaceChildren();
+  if (!list.length) emptyRow(rows, 5, "No guests found.");
+  list.forEach(guest => {
+    const button = el("button", "Remove", "btn secondary small");
+    button.addEventListener("click", () => {
+      data.guests = data.guests.filter(g => g.id !== guest.id);
+      saveData(data);
+      render();
+    });
+    addRow(rows, [guest.name, guest.group, guest.meal, tableName(data, guest.tableId), button]);
+  });
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const name = document.getElementById("gName").value.trim();
+  const email = document.getElementById("gEmail").value.trim();
+  const group = document.getElementById("gGroup").value;
+
+  const nameOk = check("gName", /^[A-Za-z][A-Za-z .'-]+$/.test(name), "Enter a valid name (letters only).");
+  const emailOk = check("gEmail", email === "" || EMAIL_PATTERN.test(email), "Enter a valid email address.");
+  const groupOk = check("gGroup", group !== "", "Please select a group.");
+  const meal = document.getElementById("gMeal").value;
+  const mealOk = check("gMeal", meal !== "", "Please select a meal preference.");
+  if (!nameOk || !emailOk || !groupOk || !mealOk) return;
+
+  data.guests.push({ id: newId(), name, email, group, meal, tableId: "" });
+  saveData(data);
+  form.reset();
+  render();
+});
+
+search.addEventListener("input", render);
+render();
+
+},
+"plan": function () {
+const data = loadData();
+const floor = document.getElementById("floor");
+const guestList = document.getElementById("guestList");
+const bulkTable = document.getElementById("bulkTable");
+const selectAll = document.getElementById("selectAll");
+const message = document.getElementById("message");
+
+// Seats a guest at a table (empty tableId removes the guest from the table)
+function assign(guestId, tableId) {
+  const guest = data.guests.find(g => g.id === guestId);
+  if (!guest) return;
+  const table = data.tables.find(t => t.id === tableId);
+  if (table && guest.tableId !== tableId && seatedAt(data, tableId).length >= table.seats) {
+    message.textContent = table.name + " is full.";
+    return;
+  }
+  guest.tableId = tableId;
+  message.textContent = table ? guest.name + " seated at " + table.name + "."
+                              : guest.name + " removed from the table.";
+  saveData(data);
+  render();
+}
+
+function tableOptions(select, firstText) {
+  select.replaceChildren(new Option(firstText, ""));
+  data.tables.forEach(t => {
+    const free = t.seats - seatedAt(data, t.id).length;
+    select.append(new Option(t.name + " (" + free + " free)", t.id));
+  });
+}
+
+// Every guest stays in the list, with a checkbox and a table menu
+function renderGuestList() {
+  document.getElementById("unseatedCount").textContent = data.guests.filter(g => !g.tableId).length;
+  tableOptions(bulkTable, "Choose a table");
+  selectAll.checked = false;
+  guestList.replaceChildren();
+  if (!data.guests.length) emptyRow(guestList, 5, "No guests yet. Add them on the Guests page.");
+
+  data.guests.forEach(guest => {
+    const box = el("input");
+    box.type = "checkbox";
+    box.value = guest.id;
+    box.setAttribute("aria-label", "Select " + guest.name);
+
+    const select = el("select");
+    select.setAttribute("aria-label", "Table for " + guest.name);
+    tableOptions(select, "Not seated");
+    select.value = guest.tableId;
+    select.addEventListener("change", () => {
+      assign(guest.id, select.value);
+      select.value = guest.tableId;   // stays unchanged if the table was full
+    });
+
+    addRow(guestList, [box, guest.name, guest.group, guest.meal, select]);
+    const row = guestList.lastElementChild;
+    row.draggable = true;
+    row.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", guest.id));
+  });
+}
+
+// Seat all ticked guests at one table
+document.getElementById("seatBtn").addEventListener("click", () => {
+  const ids = [...guestList.querySelectorAll("input:checked")].map(box => box.value);
+  const table = data.tables.find(t => t.id === bulkTable.value);
+  if (!ids.length || !table) {
+    message.textContent = "Tick at least one guest and choose a table.";
+    return;
+  }
+  const moving = data.guests.filter(g => ids.includes(g.id) && g.tableId !== table.id);
+  const free = table.seats - seatedAt(data, table.id).length;
+  if (moving.length > free) {
+    message.textContent = table.name + " has only " + free + " free seat(s).";
+    return;
+  }
+  moving.forEach(g => g.tableId = table.id);
+  saveData(data);
+  render();
+  message.textContent = moving.length + " guest(s) seated at " + table.name + ".";
+});
+
+selectAll.addEventListener("change", () => {
+  guestList.querySelectorAll('input[type="checkbox"]').forEach(box => box.checked = selectAll.checked);
+});
+
+function renderFloor() {
+  floor.replaceChildren();
+  if (!data.tables.length) floor.append(el("p", "No tables yet. Create one on the Tables page."));
+
+  data.tables.forEach(table => {
+    const guests = seatedAt(data, table.id);
+    const box = el("article", undefined, "table-box card");
+    const plan = drawTable(table, guests, 230, guest => assign(guest.id, ""));
+
+    box.dataset.id = table.id;
+    box.addEventListener("dragover", e => { e.preventDefault(); box.classList.add("over"); });
+    box.addEventListener("dragleave", () => box.classList.remove("over"));
+    box.addEventListener("drop", e => {
+      e.preventDefault();
+      box.classList.remove("over");
+      assign(e.dataTransfer.getData("text/plain"), table.id);
+    });
+
+    box.append(plan, el("p", guests.length + " / " + table.seats + " seats filled"));
+    floor.append(box);
+  });
+}
+
+// Highlights the one table chosen in the menu above the guest list
+function highlightTable() {
+  floor.querySelectorAll(".table-box").forEach(box =>
+    box.classList.toggle("selected", box.dataset.id === bulkTable.value));
+}
+bulkTable.addEventListener("change", highlightTable);
+
+function render() { renderGuestList(); renderFloor(); }
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (!confirm("Remove all guests from their tables?")) return;
+  data.guests.forEach(g => g.tableId = "");
+  saveData(data);
+  render();
+  message.textContent = "Seating cleared.";
+});
+
+render();
+
+},
+"layout": function () {
+const data = loadData();
+const hall = document.getElementById("hall");
+const info = document.getElementById("tableInfo");
+const perRow = document.getElementById("perRow");
+const aisle = document.getElementById("aisle");
+let selected = null;
+
+perRow.value = data.perRow || 24;
+aisle.checked = Boolean(data.aisle);
+
+// Fills one row at a time until the next table would cross the seat limit
+function makeRows() {
+  const limit = Number(perRow.value);
+  const maxTables = aisle.checked ? 4 : 5;       // what fits across the hall
+  const rows = [];
+  let row = [], seats = 0;
+  data.tables.forEach(table => {
+    if (row.length && (seats + table.seats > limit || row.length === maxTables)) {
+      rows.push(row);
+      row = [];
+      seats = 0;
+    }
+    row.push(table);
+    seats += table.seats;
+  });
+  if (row.length) rows.push(row);
+  return rows;
+}
+
+// First click selects a table; a click on a second table swaps the two
+function choose(table) {
+  if (selected === null) {
+    selected = table.id;
+    const names = seatedAt(data, table.id).map(g => g.name);
+    info.textContent = table.name + " (" + names.length + "/" + table.seats + "): " +
+                       (names.join(", ") || "no guests yet");
+  } else {
+    const from = data.tables.findIndex(t => t.id === selected);
+    const to = data.tables.findIndex(t => t.id === table.id);
+    [data.tables[from], data.tables[to]] = [data.tables[to], data.tables[from]];
+    info.textContent = from === to ? "Selection cleared." : "Tables swapped.";
+    selected = null;
+    saveData(data);
+  }
+  render();
+  hall.querySelector('[data-id="' + table.id + '"]').focus();
+}
+
+function render() {
+  const rows = el("div", undefined, "rows");
+
+  makeRows().forEach((row, index) => {
+    const seats = row.reduce((sum, t) => sum + t.seats, 0);
+    const line = el("div", undefined, "hall-row");
+    row.forEach((table, position) => {
+      const button = el("button", undefined, "spot");
+      button.type = "button";
+      button.dataset.id = table.id;
+      button.setAttribute("aria-label", table.name + ", row " + (index + 1));
+      button.setAttribute("aria-pressed", table.id === selected);
+      if (table.id === selected) button.classList.add("selected");
+      if (aisle.checked && row.length > 1 && position === Math.ceil(row.length / 2)) {
+        button.classList.add("after-aisle");
+      }
+      button.append(drawTable(table, seatedAt(data, table.id), 132));
+      button.addEventListener("click", () => choose(table));
+      line.append(button);
+    });
+    rows.append(el("p", "Row " + (index + 1) + " - " + seats + " seats", "row-label"), line);
+  });
+
+  hall.replaceChildren(el("div", "Stage", "zone stage"), rows, el("div", "Entrance", "zone entrance"));
+  if (!data.tables.length) info.textContent = "No tables yet. Add them on the Tables page.";
+}
+
+function changeLayout() {
+  data.perRow = Number(perRow.value);
+  data.aisle = aisle.checked;
+  saveData(data);
+  render();
+}
+
+perRow.addEventListener("change", changeLayout);
+aisle.addEventListener("change", changeLayout);
+render();
+
+},
+"summary": function () {
+const data = loadData();
+const chart = document.getElementById("chartRows");
+const info = data.event;
+document.getElementById("eventLine").textContent =
+  info.name + " | " + formatDate(info.date) + " | " + info.venue + " | Designer: " + info.designer;
+
+// Build the final seating chart
+data.tables.forEach(table => {
+  seatedAt(data, table.id).forEach((guest, i) => {
+    addRow(chart, [table.name, i + 1, guest.name, guest.group, guest.meal]);
+  });
+});
+if (!chart.children.length) emptyRow(chart, 5, "No guests are seated yet.");
+
+const meals = ["Veg", "Non-Veg", "Vegan", "Gluten-Free", "Jain"];
+document.getElementById("mealCount").textContent = "Meals to order - " +
+  meals.map(m => m + ": " + data.guests.filter(g => g.meal === m).length).join(", ");
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+const built = parseXml(buildXml(data));
+document.getElementById("xmlLine").textContent = built.error
+  ? "This seating data cannot be written as well-formed XML: " + built.error
+  : "This seating data is available as XML and is well-formed (" + built.elements + " elements).";
+
+},
+"xml": function () {
+const tree = document.getElementById("xmlTree");
+
+// One line per element: the tag, its attributes, and its text or children
+function drawNode(node) {
+  const li = el("li");
+  li.append(el("span", "<" + node.nodeName, "tag"));
+  [...node.attributes].forEach(a => {
+    li.append(el("span", " " + a.name + "=", "attr"), el("span", '"' + a.value + '"', "val"));
+  });
+  li.append(el("span", ">", "tag"));
+  const children = [...node.childNodes].filter(n => n.nodeType === 1);
+  const words = [...node.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue.trim()).join(" ").trim();
+  if (words && !children.length) li.append(el("span", " " + words, "val"));
+  if (children.length) {
+    const list = el("ul");
+    children.forEach(child => list.append(drawNode(child)));
+    li.append(list);
+  }
+  return li;
+}
+
+projectXml().then(text => {
+  document.getElementById("xmlSource").textContent = text;
+  const result = parseXml(text);
+  tree.replaceChildren(result.error ? el("li", result.error) : drawNode(result.doc.documentElement));
+});
+
+},
+"contact": function () {
+const form = document.getElementById("contactForm");
+const value = id => document.getElementById(id).value.trim();
+
+// Live character counter
+document.getElementById("cMsg").addEventListener("input", e => {
+  document.getElementById("charCount").textContent = e.target.value.length;
+});
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const today = new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+
+  const results = [
+    check("cName", value("cName").length >= 3, "Name needs at least 3 characters."),
+    check("cEmail", EMAIL_PATTERN.test(value("cEmail")), "Enter a valid email address."),
+    check("cPhone", /^[6-9]\d{9}$/.test(value("cPhone")), "Enter a 10-digit mobile number."),
+    check("cDate", value("cDate") >= today, "Choose today or a future date."),
+    check("cMsg", value("cMsg").length >= 10, "Message needs at least 10 characters.")
+  ];
+
+  const status = document.getElementById("formStatus");
+  if (results.includes(false)) { status.textContent = ""; return; }
+
+  status.textContent = "Thank you, " + value("cName") + "! Your details passed validation.";
+  form.reset();
+  document.getElementById("charCount").textContent = "0";
+});
+
+} };
+function show(key) {
+  if (!HTML[key]) key = "home";
+  document.getElementById("view").innerHTML = HTML[key];
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", KEYS[a.getAttribute("href")] === key));
+  RUN[key]();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const link = e.target.closest("a");
+  const key = link && KEYS[link.getAttribute("href")];
+  if (!key) return;
+  e.preventDefault();
+  history.replaceState(null, "", "#" + key);
+  show(key);
+});
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+</script>
+
+</body></html>
